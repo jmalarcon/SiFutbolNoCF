@@ -140,6 +140,37 @@ namespace SiFutbolNoCF.Models
 		/// Indica si existe al menos un dominio bloqueado activamente en este ciclo.
 		/// </summary>
 		public bool AnyDomainBlocked { get; set; }
+
+		/// <summary>
+		/// Ruta del archivo JSON de estado guardado en disco cuando el modo depuración está activo.
+		/// </summary>
+		public string DebugStatusFilePath { get; set; }
+
+		/// <summary>
+		/// Mensaje de error si falló el guardado del archivo JSON en modo depuración.
+		/// </summary>
+		public string DebugSaveError { get; set; }
+	}
+
+	/// <summary>
+	/// Resultado de la descarga y análisis del archivo de estado de IPs bloqueadas.
+	/// </summary>
+	public class StatusFetchResult
+	{
+		/// <summary>
+		/// Conjunto de direcciones IP con bloqueo activo en al menos un operador.
+		/// </summary>
+		public HashSet<string> BlockedIps { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+		/// <summary>
+		/// Ruta del archivo JSON guardado en disco si el modo depuración estaba activo.
+		/// </summary>
+		public string DebugFilePath { get; set; }
+
+		/// <summary>
+		/// Mensaje de error si no se pudo guardar la copia de depuración en disco.
+		/// </summary>
+		public string DebugSaveError { get; set; }
 	}
 
 	/// <summary>

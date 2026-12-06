@@ -46,6 +46,7 @@ El programa dispone de las siguientes opciones globales establecidas bien en el 
 | `IntervalSeconds`                 | Entero   | Tiempo en segundos de espera base entre ciclos en el modo continuo *daemon*. | `INTERVAL_SECONDS`   | `300`                                              |
 | `AdaptiveInterval`                | Booleano | Ajusta inteligentemente el tiempo de espera según la hora y la duración de partidos para reducir comprobaciones innecesarias (ver detalles más abajo). | `ADAPTIVE_INTERVAL`  | `true`                                             |
 | `Verbosity`                       | String   | Nivel de detalle de los mensajes por consola en modo daemon: `ChangesOnly` (muestra ciclo inicial y luego solo cambios o errores) o `Full` (muestra todos los detalles en cada ciclo). | `VERBOSITY`          | `ChangesOnly`                                      |
+| `Debug`                           | Booleano | Guarda en la subcarpeta `debug/` el JSON descargado de `StatusUrl` con fecha y hora en el nombre del archivo. | `DEBUG`              | `false`                                            |
 | `StatusUrl`                       | String   | Endpoint de consulta del estado de bloqueo de IPs. Si cambiase en el futuro se podría modificar aquí. No es necesario ponerlo por defecto. | `STATUS_URL`         | `https://hayahora.futbol/estado/data.json`         |
 | `Notifications:Telegram:Enabled`  | Booleano | Habilita o deshabilita el envío de alertas por Telegram.     | `TELEGRAM_ENABLED`   | `false`                                            |
 | `Notifications:Telegram:BotToken` | String   | Token del bot de Telegram facilitado por @BotFather.         | `TELEGRAM_BOT_TOKEN` | `""` (Sin efecto)                                  |
@@ -72,6 +73,7 @@ Los dominios se configuran **siempre** en `appsettings.json` o `appsettings.loca
   "IntervalSeconds": 300,
   "AdaptiveInterval": true,
   "Verbosity": "ChangesOnly",
+  "Debug": false,
   "StatusUrl": "https://hayahora.futbol/estado/data.json",
   "Notifications": {
     "Telegram": {
@@ -114,8 +116,8 @@ Se incluye un archivo `appsettings.json` de ejemplo del que partir.
 
 Cuando `AdaptiveInterval` está activo (valor por defecto `true`), la aplicación optimiza dinámicamente las pausas entre comprobaciones:
 
-1. **Franja Valle (01:00 a 14:00 hora local)**: Debido a la total ausencia de partidos en directo durante madrugadas y mañanas (nunca se han jugado partidos antes de las 14:00 en los últimos años), la aplicación realiza una pausa continua directa hasta las 14:00 sin realizar comprobaciones intermedias.
-2. **Franja Activa (14:00 a 01:00 hora local)**: Periodo con emisión habitual de partidos. Comprueba el estado con la frecuencia estándar configurada en `IntervalSeconds` (por defecto **5 minutos** / 300 s).
+1. **Franja Valle (01:00 a 13:30 hora local)**: Debido a la ausencia de partidos en directo durante madrugadas y mañanas, la aplicación realiza una pausa continua directa hasta las 13:30 (media hora antes del inicio habitual de los primeros partidos para anticipar los bloqueos previos) sin realizar comprobaciones intermedias.
+2. **Franja Activa (13:30 a 01:00 hora local)**: Periodo con emisión habitual de partidos y bloqueos previos. Comprueba el estado con la frecuencia estándar configurada en `IntervalSeconds` (por defecto **5 minutos** / 300 s).
 3. **Bloqueo Activo (partido en curso)**: Al detectarse un bloqueo y desactivar el _proxy_, el servidor expone su IP de origen y la web continúa funcionando con normalidad. Como un partido dura más de 105 minutos (90 min + descanso), la aplicación aplica una pausa inicial de **100 minutos** sin peticiones innecesarias. Transcurridos esos 100 minutos, vuelve a comprobar con frecuencia corta para restaurar el _proxy_ de Cloudflare en cuanto finalice el partido.
 
 Si se desactiva (`AdaptiveInterval: false`), la aplicación utilizará siempre el valor fijo de `IntervalSeconds`.

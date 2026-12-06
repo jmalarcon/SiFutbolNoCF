@@ -191,7 +191,10 @@ namespace SiFutbolNoCF.Services.Notifications
 			}
 
 			sb.AppendLine();
-			// Pie con la fecha y hora UTC del ciclo
+			// Pie con el equipo origen, sistema operativo y fecha UTC del ciclo
+			string machineName = EscapeHtml(batch.MachineName);
+			string osDescription = EscapeHtml(batch.OperatingSystem);
+			sb.AppendLine($"💻 Desde: <b>{machineName}</b> ({osDescription})");
 			sb.AppendLine($"⏱ <i>{batch.TimestampUtc:yyyy-MM-dd HH:mm:ss} UTC</i>");
 
 			return sb.ToString();

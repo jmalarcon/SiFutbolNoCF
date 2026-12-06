@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
+using SiFutbolNoCF.Models;
 
 namespace SiFutbolNoCF.Services
 {
@@ -24,17 +26,45 @@ namespace SiFutbolNoCF.Services
 		};
 
 		/// <summary>
-		/// Descarga el archivo JSON desde la URL del servicio y extrae el conjunto de direcciones IP bloqueadas actualmente.
+		/// Descarga el archivo JSON desde la URL del servicio, guarda una copia en disco si se solicita y extrae las IPs bloqueadas.
 		/// </summary>
 		/// <param name="statusUrl">URL del endpoint de estado (ej. 'https://hayahora.futbol/estado/data.json').</param>
-		/// <returns>Conjunto de direcciones IP con bloqueo activo en al menos un operador.</returns>
-		public static async Task<HashSet<string>> FetchBlockedIpsAsync(string statusUrl)
+		/// <param name="saveDebugCopy">Indica si se debe guardar en disco el JSON descargado para depuración.</param>
+		/// <returns>Resultado con las IPs bloqueadas y la ruta del archivo de depuración si aplica.</returns>
+		public static async Task<StatusFetchResult> FetchBlockedIpsAsync(string statusUrl, bool saveDebugCopy = false)
 		{
 			// 1. Descargar el contenido en bytes del endpoint oficial
 			byte[] jsonBytes = await FetchStatusDataAsync(statusUrl);
 
-			// 2. Extraer el conjunto de IPs bloqueadas evaluando los últimos cambios de estado
-			return ExtractBlockedIps(jsonBytes);
+			var result = new StatusFetchResult
+			{
+				// 2. Extraer el conjunto de IPs bloqueadas evaluando los últimos cambios de estado
+				BlockedIps = ExtractBlockedIps(jsonBytes)
+			};
+
+			// 3. Guardar copia exacta en disco si el modo depuración está activado
+			if (saveDebugCopy && jsonBytes != null)
+			{
+				try
+				{
+					string debugDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "debug");
+					Directory.CreateDirectory(debugDir);
+
+					// Anteponer fecha y hora al nombre para conservar múltiples capturas sin sobrescribir
+					string fileName = $"{DateTime.Now:yyyyMMdd_HHmmss}_status_debug.json";
+					string filePath = Path.Combine(debugDir, fileName);
+
+					await File.WriteAllBytesAsync(filePath, jsonBytes);
+					result.DebugFilePath = filePath;
+				}
+				catch (Exception ex)
+				{
+					// Registrar el fallo sin interrumpir la evaluación del ciclo
+					result.DebugSaveError = ex.Message;
+				}
+			}
+
+			return result;
 		}
 
 		/// <summary>

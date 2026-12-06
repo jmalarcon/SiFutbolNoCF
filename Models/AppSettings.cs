@@ -33,6 +33,11 @@ namespace SiFutbolNoCF.Models
 		public string Verbosity { get; set; }
 
 		/// <summary>
+		/// Activa el modo depuración para guardar en disco cada archivo JSON descargado desde StatusUrl.
+		/// </summary>
+		public bool? Debug { get; set; }
+
+		/// <summary>
 		/// URL del endpoint oficial de estado que devuelve las IPs bloqueadas por los operadores.
 		/// </summary>
 		public string StatusUrl { get; set; }

@@ -261,7 +261,10 @@ namespace SiFutbolNoCF.Services
 			// 1. Descargar el estado de IPs bloqueadas desde el endpoint oficial
 			try
 			{
-				cycleResult.BlockedIps = await FootballStatusService.FetchBlockedIpsAsync(config.StatusUrl);
+				var statusResult = await FootballStatusService.FetchBlockedIpsAsync(config.StatusUrl, config.Debug == true);
+				cycleResult.BlockedIps = statusResult.BlockedIps;
+				cycleResult.DebugStatusFilePath = statusResult.DebugFilePath;
+				cycleResult.DebugSaveError = statusResult.DebugSaveError;
 			}
 			catch (Exception ex)
 			{
@@ -450,13 +453,15 @@ namespace SiFutbolNoCF.Services
 
 			// Caso 2: No hay bloqueo activo. Evaluar la franja horaria local
 			DateTime now = DateTime.Now;
-			int hour = now.Hour;
+			TimeSpan currentTime = now.TimeOfDay;
+			TimeSpan valleyStart = new TimeSpan(1, 0, 0);
+			TimeSpan valleyEnd = new TimeSpan(13, 30, 0);
 
-			// Franja valle: de 01:00 a 14:00 (no hay partidos de fútbol en directo antes de las 14:00)
-			if (hour >= 1 && hour < 14)
+			// Franja valle: de 01:00 a 13:30 (no hay partidos antes de las 14:00, pero los bloqueos empiezan un poco antes)
+			if (currentTime >= valleyStart && currentTime < valleyEnd)
 			{
-				// Calcular la hora objetivo de las 14:00 de hoy
-				DateTime targetTime = new DateTime(now.Year, now.Month, now.Day, 14, 0, 0, now.Kind);
+				// Calcular la hora objetivo de las 13:30 de hoy
+				DateTime targetTime = new DateTime(now.Year, now.Month, now.Day, 13, 30, 0, now.Kind);
 				double secondsUntilTarget = (targetTime - now).TotalSeconds;
 
 				if (secondsUntilTarget > 0)
@@ -467,16 +472,16 @@ namespace SiFutbolNoCF.Services
 					return new DelayInfo
 					{
 						DelaySeconds = Math.Max(waitSeconds, baseIntervalSeconds),
-						Reason = $"Franja valle (01:00 - 14:00, pausa directa hasta las 14:00: {waitHours}h {waitMinutes % 60}m)"
+						Reason = $"Franja valle (01:00 - 13:30, pausa directa hasta las 13:30: {waitHours}h {waitMinutes % 60}m)"
 					};
 				}
 			}
 
-			// Franja activa: de 14:00 a 01:00 (horario habitual de emisión de partidos)
+			// Franja activa: de 13:30 a 01:00 (horario habitual de emisión de partidos y bloqueos previos)
 			return new DelayInfo
 			{
 				DelaySeconds = baseIntervalSeconds,
-				Reason = "Franja activa (14:00 - 01:00, comprobación frecuente)"
+				Reason = "Franja activa (13:30 - 01:00, comprobación frecuente)"
 			};
 		}
 	}

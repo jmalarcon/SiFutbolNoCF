@@ -64,15 +64,15 @@ Para extender el sistema con nuevos canales (ej. Discord, Email, Slack, Webhooks
 4. **Modo Ayuda** (`-?` o `--help`): Muestra la guía de uso en consola.
 
 ### Lógica de Intervalos Adaptativos (`AdaptiveInterval`)
-- **Franja Valle (01:00 a 14:00)**: Pausa directa continua hasta las 14:00 para ahorrar peticiones cuando no hay partidos.
-- **Franja Activa (14:00 a 01:00)**: Intervalo estándar corto (`IntervalSeconds`, por defecto 300 s) para detectar bloqueos con rapidez.
+- **Franja Valle (01:00 a 13:30)**: Pausa directa continua hasta las 13:30 para ahorrar peticiones cuando no hay partidos ni bloqueos previos.
+- **Franja Activa (13:30 a 01:00)**: Intervalo estándar corto (`IntervalSeconds`, por defecto 300 s) para detectar bloqueos con rapidez.
 - **Bloqueo Activo (partido en curso)**: Pausa inicial de 100 minutos (6000 s) tras detectar el bloqueo (los partidos duran > 105 min). Superados los 100 min, vuelve a comprobación frecuente para reactivar el proxy de Cloudflare en cuanto finalice.
 
 ### Precedencia y Búsqueda de Configuración
 La aplicación carga los archivos JSON directamente desde su directorio base de ejecución (`AppDomain.CurrentDomain.BaseDirectory`), resolviendo sus valores evaluando las fuentes en este orden estricto de prioridad:
 1. `appsettings.local.json` (fichero local de desarrollo, excluido de Git y configurado en `.csproj` para copiarse al directorio de salida solo en compilaciones `Debug` y nunca al publicar).
 2. `appsettings.json` (fichero de configuración base distribuible).
-3. Variables de Entorno (`CF_API_TOKEN`, `STATUS_URL`, `INTERVAL_SECONDS`, `ADAPTIVE_INTERVAL`, `VERBOSITY`, `TELEGRAM_ENABLED`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_SILENT`).
+3. Variables de Entorno (`CF_API_TOKEN`, `STATUS_URL`, `INTERVAL_SECONDS`, `ADAPTIVE_INTERVAL`, `VERBOSITY`, `DEBUG`, `TELEGRAM_ENABLED`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_SILENT`).
 
 ---
 

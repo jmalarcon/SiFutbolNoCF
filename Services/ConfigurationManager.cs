@@ -165,6 +165,19 @@ namespace SiFutbolNoCF.Services
 				finalConfig.Verbosity = "ChangesOnly";
 			}
 
+			// Resolver el modo de depuración (Local > Base > DEBUG)
+			string debugLocal = localConfig?.Debug.HasValue == true ? localConfig.Debug.Value.ToString() : null;
+			string debugBase = baseConfig?.Debug.HasValue == true ? baseConfig.Debug.Value.ToString() : null;
+			string debugStr = ResolveStringSetting(
+				debugLocal,
+				debugBase,
+				"DEBUG",
+				""
+			);
+
+			// El valor por defecto es false si no se especifica explícitamente un valor verdadero
+			finalConfig.Debug = !string.IsNullOrEmpty(debugStr) && EsVerdadero(debugStr);
+
 			// 4. Resolver el diccionario dinámico de notificaciones combinando base y local
 			finalConfig.Notifications = new Dictionary<string, JsonElement>(StringComparer.OrdinalIgnoreCase);
 

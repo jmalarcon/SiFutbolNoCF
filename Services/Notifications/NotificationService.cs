@@ -65,11 +65,10 @@ namespace SiFutbolNoCF.Services.Notifications
 				return results;
 			}
 
-			// Crear el evento de lote con la fecha y hora UTC del momento
+			// Crear el evento de lote (hereda fecha UTC, equipo y sistema operativo por defecto)
 			var batchEvent = new NotificationBatchEvent
 			{
-				Changes = changes,
-				TimestampUtc = DateTime.UtcNow
+				Changes = changes
 			};
 
 			// Ejecutar el envío a todos los proveedores activos en paralelo para optimizar tiempos

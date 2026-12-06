@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 
 namespace SiFutbolNoCF.Models.Notifications
 {
@@ -68,6 +69,16 @@ namespace SiFutbolNoCF.Models.Notifications
 		/// Marca de tiempo en formato UTC en la que finalizó el ciclo de comprobación.
 		/// </summary>
 		public DateTime TimestampUtc { get; set; } = DateTime.UtcNow;
+
+		/// <summary>
+		/// Nombre del equipo que ejecuta la aplicación (obtenido de forma nativa multiplataforma).
+		/// </summary>
+		public string MachineName { get; set; } = Environment.MachineName;
+
+		/// <summary>
+		/// Descripción del sistema operativo donde se ejecuta la aplicación.
+		/// </summary>
+		public string OperatingSystem { get; set; } = RuntimeInformation.OSDescription;
 	}
 
 	/// <summary>

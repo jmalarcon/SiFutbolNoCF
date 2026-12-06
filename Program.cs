@@ -244,6 +244,16 @@ namespace SiFutbolNoCF
 				// Ejecutar el ciclo completo de sincronización mediante ProxySyncService
 				var cycleResult = await ProxySyncService.ExecuteCycleAsync(config, notificationService);
 
+				// Mostrar información de depuración si se guardó la copia del JSON
+				if (!string.IsNullOrEmpty(cycleResult.DebugStatusFilePath))
+				{
+					LogMessage("🐛", "DEBUG", $"JSON de estado guardado en: {cycleResult.DebugStatusFilePath}");
+				}
+				else if (!string.IsNullOrEmpty(cycleResult.DebugSaveError))
+				{
+					LogMessage("⚠️", "DEBUG", $"Error al guardar JSON de depuración: {cycleResult.DebugSaveError}");
+				}
+
 				// Mostrar errores o estado de descarga de IPs
 				if (!string.IsNullOrEmpty(cycleResult.BlockedIpsError))
 				{
